@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mod Quiz</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: black;
+            color: #00FF00;
+            font-family: monospace;
+            font-size: 20px;
+            overflow: hidden; /* remove default scrollbar */
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        #terminal {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            white-space: pre-line;
+        }
+
+        #ascii-art {
+            font-family: monospace;
+            font-size: 10px; /* smaller ASCII art */
+            line-height: 10px;
+            color: #00FF00;
+            padding: 5px 10px 10px 10px; /* reduce top padding to avoid gap */
+            flex-shrink: 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-height: 150px; /* small but visible */
+        }
+
+        input {
+            background: black;
+            border: none;
+            border-bottom: 1px solid #00FF00;
+            color: #00FF00;
+            font-family: monospace;
+            font-size: 20px;
+            width: 400px;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="terminal"></div>
+
+    <script>
+        const terminal = document.getElementById("terminal");
+
+        const loadingLines = [];
+        for (let i = 0; i < 100; i++) {
+            loadingLines.push(
+                `[${Math.floor(Math.random() * 9999)}] SYSTEM CALL 0x${(Math.random() * 0xFFFFFFF).toString(16).toUpperCase()} EXECUTED`,
+                `LOADING MODULE ${Math.random().toString(36).substring(2, 10).toUpperCase()}.DLL`,
+                `ACCESSING SECTOR ${Math.floor(Math.random() * 10000)}...`,
+                `PROCESS ${Math.floor(Math.random() * 9999)} COMPLETED`,
+                `CHECKSUM OK :: ${Math.random().toString(36).substring(2, 8)}`
+            );
+        }
+
+        const questions = [
+            "What is your name?",
+            "What is Cody's weight?",
+            "Do you want MOD? (yes/no)"
+        ];
+
+        let lineIndex = 0;
+        let questionIndex = 0;
+        let prankTriggered = false;
+        let secretRevealed = false;
+        let asciiShown = false;
+
+        function showLoading() {
+            if (lineIndex < loadingLines.length) {
+                terminal.innerHTML += loadingLines[lineIndex] + "\n";
+                lineIndex++;
+                terminal.scrollTop = terminal.scrollHeight;
+                setTimeout(showLoading, 5);
+            } else {
+                setTimeout(() => {
+                    terminal.innerHTML = "";
+                    askQuestion();
+                }, 500);
+            }
+        }
+
+        function askQuestion() {
+            if (questionIndex < questions.length) {
+                terminal.innerHTML += questions[questionIndex] + "\n";
+                const input = document.createElement("input");
+                input.type = "text";
+                input.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        terminal.innerHTML += input.value + "\n\n";
+                        input.remove();
+                        questionIndex++;
+                        askQuestion();
+                    }
+                });
+                terminal.appendChild(input);
+                input.focus();
+            } else {
+                prankTriggered = true;
+                terminal.innerHTML += " \n";
+                setTimeout(() => {
+                    window.open("https://www.youtube.com/watch?v=9x8lp4aW8Ac&list=RD9x8lp4aW8Ac&", "_blank");
+                }, 1000);
+            }
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (prankTriggered && !secretRevealed && !document.hidden) {
+                terminal.innerHTML = "";
+                setTimeout(() => {
+                    terminal.innerHTML = ">> Nice try\n";
+                    terminal.innerHTML += ">> This is not what you were looking for however\n";
+                    terminal.innerHTML += ">> Go look elsewhere...\n";
+                    secretRevealed = true;
+                    terminal.scrollTop = terminal.scrollHeight;
+                }, 500);
+            }
+        });
+
+        showLoading();
+    </script>
+</body>
+</html>
