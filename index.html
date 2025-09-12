@@ -28,18 +28,6 @@
             white-space: pre-line;
         }
 
-        #ascii-art {
-            font-family: monospace;
-            font-size: 10px; /* smaller ASCII art */
-            line-height: 10px;
-            color: #00FF00;
-            padding: 5px 10px 10px 10px; /* reduce top padding to avoid gap */
-            flex-shrink: 0;
-            overflow-x: auto;
-            overflow-y: hidden;
-            max-height: 150px; /* small but visible */
-        }
-
         input {
             background: black;
             border: none;
@@ -75,11 +63,18 @@
             "Do you want MOD? (yes/no)"
         ];
 
+        // ✅ Correct full set of answers
+        const correctAnswers = ["1257", "360", "19043"];
+
+        // ✅ Special trigger answers → YouTube redirect
+        const specialAnswers = { "gk_dtwnmhms": "https://youtu.be/Gk_DTwNmhMs" };
+
+        let userAnswers = [];
         let lineIndex = 0;
         let questionIndex = 0;
         let prankTriggered = false;
         let secretRevealed = false;
-        let asciiShown = false;
+        let secretTriggered = false; // ✅ NEW flag
 
         function showLoading() {
             if (lineIndex < loadingLines.length) {
@@ -102,14 +97,35 @@
                 input.type = "text";
                 input.addEventListener("keydown", function (e) {
                     if (e.key === "Enter") {
-                        terminal.innerHTML += input.value + "\n\n";
+                        const answer = input.value.trim().toLowerCase();
+                        terminal.innerHTML += answer + "\n\n";
                         input.remove();
+
+                        // ✅ Check if answer matches a special trigger
+                        if (specialAnswers[answer]) {
+                            secretTriggered = true; // ✅ mark special case
+                            window.open(specialAnswers[answer], "_blank");
+                            return;
+                        }
+
+                        userAnswers.push(answer);
                         questionIndex++;
                         askQuestion();
                     }
                 });
                 terminal.appendChild(input);
                 input.focus();
+            } else {
+                checkAnswers();
+            }
+        }
+
+        function checkAnswers() {
+            const isCorrect = correctAnswers.every((ans, i) => userAnswers[i] === ans);
+
+            if (isCorrect) {
+                terminal.innerHTML += "Goood booooy. Dm @The Mod in Me#3404 the following line:\n";
+                terminal.innerHTML += "ABHTCAQ\n";
             } else {
                 prankTriggered = true;
                 terminal.innerHTML += " \n";
@@ -119,16 +135,31 @@
             }
         }
 
+        // ✅ Handle tab switch
         document.addEventListener("visibilitychange", () => {
-            if (prankTriggered && !secretRevealed && !document.hidden) {
-                terminal.innerHTML = "";
-                setTimeout(() => {
-                    terminal.innerHTML = ">> Nice try\n";
-                    terminal.innerHTML += ">> This is not what you were looking for however\n";
-                    terminal.innerHTML += ">> Go look elsewhere...\n";
-                    secretRevealed = true;
-                    terminal.scrollTop = terminal.scrollHeight;
-                }, 500);
+            if (!document.hidden) {
+                if (prankTriggered && !secretRevealed) {
+                    // Show hidden message for prank case
+                    terminal.innerHTML = "";
+                    setTimeout(() => {
+                        terminal.innerHTML = ">> Nice try\n";
+                        terminal.innerHTML += ">> This is not what you were looking for however\n";
+                        terminal.innerHTML += ">> Go look elsewhere...\n";
+                        secretRevealed = true;
+                        terminal.scrollTop = terminal.scrollHeight;
+                    }, 500);
+                } else if (secretTriggered) {
+                    // Restart quiz if secret video was triggered
+                    userAnswers = [];
+                    lineIndex = 0;
+                    questionIndex = 0;
+                    prankTriggered = false;
+                    secretRevealed = false;
+                    secretTriggered = false;
+
+                    terminal.innerHTML = "";
+                    showLoading();
+                }
             }
         });
 
